@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Community Connect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="dashboard-hero mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <span class="avatar-circle" style="width:56px;height:56px;font-size:1.4rem;">
+          {{ current_user['name'][:1]|upper }}
+        </span>
+        <div>
+          <h2 class="mb-1">Hello, {{ current_user['name'] }}!</h2>
+          <span class="badge bg-warning text-dark">{{ current_user['role']|capitalize }} Dashboard</span>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        {% if current_user['role'] == 'seeker' %}
+          <a href="{{ url_for('create_request') }}" class="btn btn-accent"><i class="bi bi-plus-circle me-1"></i>Post Help Request</a>
+          <a href="{{ url_for('my_requests') }}" class="btn btn-outline-light"><i class="bi bi-list-check me-1"></i>My Requests</a>
+        {% else %}
+          <a href="{{ url_for('help_requests') }}" class="btn btn-accent"><i class="bi bi-search me-1"></i>Browse Requests</a>
+          <a href="{{ url_for('volunteer_page') }}" class="btn btn-outline-light"><i class="bi bi-person-check me-1"></i>My Activities</a>
+        {% endif %}
+        <a href="{{ url_for('ask_question') }}" class="btn btn-outline-light"><i class="bi bi-question-circle me-1"></i>Ask Forum</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Role statistics -->
+  {% if current_user['role'] == 'seeker' %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><i class="bi bi-megaphone"></i>
+        <div><div class="stat-number">{{ stats.my_requests }}</div><div class="stat-label">Requests Posted</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card accent"><i class="bi bi-hourglass-split"></i>
+        <div><div class="stat-number">{{ stats.pending + stats.accepted }}</div><div class="stat-label">Open Requests</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card green"><i class="bi bi-check2-circle"></i>
+        <div><div class="stat-number">{{ stats.completed }}</div><div class="stat-label">Completed</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card rose"><i class="bi bi-star"></i>
+        <div><div class="stat-number">{{ stats.feedback_avg }}<span class="fs-6">/5</span></div><div class="stat-label">{{ stats.feedback_count }} Feedback Received</div></div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card green"><i class="bi bi-search"></i>
+        <div><div class="stat-number">{{ stats.available }}</div><div class="stat-label">Available Requests</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><i class="bi bi-person-check"></i>
+        <div><div class="stat-number">{{ stats.my_activities }}</div><div class="stat-label">Activities Joined</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card accent"><i class="bi bi-hourglass"></i>
+        <div><div class="stat-number">{{ stats.active }}</div><div class="stat-label">Active Activities</div></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card rose"><i class="bi bi-star"></i>
+        <div><div class="stat-number">{{ stats.feedback_avg }}<span class="fs-6">/5</span></div><div class="stat-label">{{ stats.feedback_count }} Feedback Received</div></div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- Role panel -->
+    {% if current_user['role'] == 'seeker' %}
+    <div class="col-lg-7">
+      <div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-list-check text-primary me-2"></i>Recent Help Requests</h5>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('my_requests') }}">View all</a>
+        </div>
+        {% if recent_requests %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Request</th><th>Category</th><th>Volunteers</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for r in recent_requests %}
+              <tr>
+                <td><a href="{{ url_for('request_detail', request_id=r.id) }}" class="fw-semibold">{{ r.title }}</a></td>
+                <td><span class="badge badge-cat">{{ r.category }}</span></td>
+                <td>{{ r.accepted_count }}/{{ r.volunteers_needed }}</td>
+                <td><span class="badge bg-{{ STATUS_CLASSES[r.status] }}">{{ r.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-inbox text-primary"></i>
+          <p class="mb-2">You have not posted any help requests yet.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('create_request') }}">Post your first request</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="col-lg-7">
+      <div class="card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="bi bi-person-check text-primary me-2"></i>My Volunteer Activities</h5>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('volunteer_page') }}">View all</a>
+        </div>
+        {% if volunteer_list %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead><tr><th>Activity</th><th>Date Needed</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for r in volunteer_list %}
+              <tr>
+                <td><a href="{{ url_for('request_detail', request_id=r.id) }}" class="fw-semibold">{{ r.title }}</a></td>
+                <td>{{ r.date_needed }}</td>
+                <td><span class="badge bg-{{ STATUS_CLASSES[r.status] }}">{{ r.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+          <i class="bi bi-hand-thumbs-up text-primary"></i>
+          <p class="mb-2">You have not accepted any activities yet.</p>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('help_requests') }}">Browse help requests</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Forum participation -->
+    <div class="col-lg-5">
+      <div class="card p-4 h-100">
+        <h5 class="mb-3"><i class="bi bi-chat-square-text text-primary me-2"></i>Forum Participation</h5>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <div class="border rounded-3 p-3 text-center">
+              <div class="h3 fw-bold text-primary mb-0">{{ stats.my_questions }}</div>
+              <div class="small text-muted">Questions Asked</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-3 p-3 text-center">
+              <div class="h3 fw-bold text-primary mb-0">{{ stats.my_answers }}</div>
+              <div class="small text-muted">Answers Shared</div>
+            </div>
+          </div>
+        </div>
+        <p class="small text-muted mb-3">Both roles can use the discussion forum to ask questions
+          and help others with education, technology, business and general topics.</p>
+        <div class="d-flex gap-2">
+          <a class="btn btn-sm btn-primary" href="{{ url_for('forum') }}">Open Forum</a>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('ask_question') }}">Ask a Question</a>
+        </div>
+        <hr>
+        <h6 class="text-dark"><i class="bi bi-star-fill text-warning me-1"></i>Community Rating</h6>
+        <p class="small mb-0">Feedback received on your activities:
+          <strong class="text-dark">{{ stats.feedback_count }}</strong> entries with an average rating of
+          <span class="rating-text">{{ stats.feedback_avg }}</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

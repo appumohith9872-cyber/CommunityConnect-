@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Post a Help Request | Community Connect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card p-4 p-md-5">
+        <h2 class="mb-1"><i class="bi bi-megaphone text-primary me-2"></i>Post a Help Request</h2>
+        <p class="text-muted">Describe your community activity and volunteers will start accepting it.</p>
+
+        <form method="post" action="{{ url_for('create_request') }}" novalidate>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Request Title</label>
+            <input type="text" name="title" class="form-control" minlength="5" required
+                   placeholder="e.g. Saturday Beach Cleanup Drive"
+                   value="{{ form.get('title', '') }}">
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Category</label>
+              <select name="category" class="form-select" required>
+                <option value="">Choose a category...</option>
+                {% for c in HELP_CATEGORIES %}
+                  <option value="{{ c }}" {% if form.get('category', '') == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Location</label>
+              <input type="text" name="location" class="form-control" required
+                     placeholder="e.g. Fort Kochi Beach"
+                     value="{{ form.get('location', '') }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Date Help Is Needed</label>
+              <input type="date" name="date_needed" class="form-control" required
+                     value="{{ form.get('date_needed', '') }}">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Volunteers Required</label>
+              <input type="number" name="volunteers_needed" class="form-control" min="1" max="100"
+                     value="{{ form.get('volunteers_needed', '1') }}">
+            </div>
+          </div>
+
+          <div class="mb-3 mt-3">
+            <label class="form-label small fw-semibold">Description</label>
+            <textarea name="description" class="form-control" rows="5" required minlength="15"
+                      placeholder="Explain what volunteers will do, timing, what to bring, etc.">{{ form.get('description', '') }}</textarea>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send me-1"></i>Post Request</button>
+            <a href="{{ url_for('my_requests') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

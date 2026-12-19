@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Community Connect{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark cc-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+      <span class="brand-logo"><i class="bi bi-people-fill"></i></span>
+      <span>Community<span class="text-accent">Connect</span></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+            aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}"><i class="bi bi-house-door me-1"></i>Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('help_requests') }}"><i class="bi bi-hand-thumbs-up me-1"></i>Help Requests</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('forum') }}"><i class="bi bi-chat-square-text me-1"></i>Forum</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('feedback_page') }}"><i class="bi bi-star me-1"></i>Feedback</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}"><i class="bi bi-info-circle me-1"></i>About</a></li>
+      </ul>
+
+      <ul class="navbar-nav ms-auto">
+        {% if current_user %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu"
+               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span class="avatar-circle">{{ current_user['name'][:1]|upper }}</span>
+              <span>{{ current_user['name'].split(' ')[0] }}</span>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+              <li><h6 class="dropdown-header">{{ current_user['role']|capitalize }} account</h6></li>
+              <li><a class="dropdown-item" href="{{ url_for('dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+              {% if current_user['role'] == 'seeker' %}
+                <li><a class="dropdown-item" href="{{ url_for('create_request') }}"><i class="bi bi-plus-circle me-2"></i>Post a Request</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('my_requests') }}"><i class="bi bi-list-check me-2"></i>My Requests</a></li>
+              {% else %}
+                <li><a class="dropdown-item" href="{{ url_for('volunteer_page') }}"><i class="bi bi-person-check me-2"></i>My Activities</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('ask_question') }}"><i class="bi bi-question-circle me-2"></i>Ask the Forum</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+          <li class="nav-item">
+            <a class="nav-link btn btn-accent px-3 ms-lg-2 text-white" href="{{ url_for('register') }}"><i class="bi bi-person-plus me-1"></i>Register</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <div class="container flash-holder" style="padding-top: 1rem;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="row justify-content-center"><div class="col-lg-9">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div></div>
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="cc-footer mt-auto">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <h6>About Community Connect</h6>
+        <p class="small mb-0">A community help exchange and problem-solving platform connecting
+          help seekers with volunteers, plus an open discussion forum for sharing knowledge.</p>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Platform</h6>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-1"><a href="{{ url_for('help_requests') }}">Help Requests</a></li>
+          <li class="mb-1"><a href="{{ url_for('forum') }}">Discussion Forum</a></li>
+          <li class="mb-1"><a href="{{ url_for('feedback_page') }}">Feedback</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-2">
+        <h6>Company</h6>
+        <ul class="list-unstyled small mb-0">
+          <li class="mb-1"><a href="{{ url_for('about') }}">About Us</a></li>
+          <li class="mb-1"><a href="{{ url_for('about') }}#contact">Contact</a></li>
+          <li class="mb-1"><a href="{{ url_for('register') }}">Join Us</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4">
+        <h6>Contact</h6>
+        <p class="small mb-1"><i class="bi bi-envelope me-2"></i>support@communityconnect.org</p>
+        <p class="small mb-1"><i class="bi bi-telephone me-2"></i>+91 98765 43210</p>
+        <p class="small mb-0"><i class="bi bi-geo-alt me-2"></i>Community Centre, MG Road, Kochi</p>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <p class="small text-center mb-0">&copy; 2026 Community Connect. Built as a college mini project.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

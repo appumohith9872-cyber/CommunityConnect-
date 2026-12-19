@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}My Volunteer Activities | Community Connect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="mb-1"><i class="bi bi-person-check text-primary me-2"></i>My Accepted Activities</h2>
+      <p class="text-muted mb-0">Track everything you have joined and mark finished work as completed.</p>
+    </div>
+    <a href="{{ url_for('help_requests') }}" class="btn btn-primary"><i class="bi bi-search me-1"></i>Find More Requests</a>
+  </div>
+
+  {% if accepted %}
+  <div class="card p-2 p-md-3 mb-4">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr><th>Activity</th><th>Category</th><th>Location</th><th>Date</th><th>Status</th><th class="text-end">Action</th></tr>
+        </thead>
+        <tbody>
+          {% for r in accepted %}
+          <tr>
+            <td>
+              <a class="fw-semibold" href="{{ url_for('request_detail', request_id=r.id) }}">{{ r.title }}</a>
+              <div class="small text-muted">Accepted {{ r['my_accepted_at']|fmt_date }}</div>
+            </td>
+            <td><span class="badge badge-cat"><i class="bi {{ r.category|cat_icon }} me-1"></i>{{ r.category }}</span></td>
+            <td class="small">{{ r.location }}</td>
+            <td class="small">{{ r.date_needed }}</td>
+            <td><span class="badge bg-{{ STATUS_CLASSES[r.status] }}">{{ r.status }}</span></td>
+            <td class="text-end">
+              {% if r.status != 'Completed' %}
+              <form method="post" action="{{ url_for('mark_completed', request_id=r.id) }}">
+                <button class="btn btn-sm btn-success"><i class="bi bi-check2-circle me-1"></i>Mark Completed</button>
+              </form>
+              {% else %}
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('feedback_page') }}"><i class="bi bi-star me-1"></i>Feedback</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card mb-4">
+    <div class="empty-state">
+      <i class="bi bi-hand-thumbs-up text-primary"></i>
+      <p class="mb-2">You have not accepted any help requests yet.</p>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('help_requests') }}">Browse available requests</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <h4 class="mb-3"><i class="bi bi-stars text-warning me-2"></i>Available Requests You Can Join</h4>
+  {% if available %}
+  <div class="row g-4">
+    {% for r in available %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 p-4 activity-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="icon-badge"><i class="bi {{ r.category|cat_icon }}"></i></div>
+          <span class="badge badge-cat">{{ r.category }}</span>
+        </div>
+        <h6 class="card-title text-dark">{{ r.title }}</h6>
+        <p class="small clamp-2 mb-2">{{ r.description }}</p>
+        <ul class="list-unstyled small mb-3">
+          <li class="mb-1"><i class="bi bi-geo-alt text-primary me-2"></i>{{ r.location }}</li>
+          <li><i class="bi bi-calendar3 text-primary me-2"></i>{{ r.date_needed }} &middot; {{ r.accepted_count }}/{{ r.volunteers_needed }} joined</li>
+        </ul>
+        <div class="mt-auto d-flex gap-2">
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('request_detail', request_id=r.id) }}">Details</a>
+          <form method="post" action="{{ url_for('accept_request', request_id=r.id) }}" class="flex-fill">
+            <button class="btn btn-sm btn-accent w-100"><i class="bi bi-hand-thumbs-up me-1"></i>Accept</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card"><div class="empty-state">
+    <i class="bi bi-check2-all text-success"></i>
+    <p class="mb-0">No open requests need extra volunteers right now. Check back soon!</p>
+  </div></div>
+  {% endif %}
+</div>
+{% endblock %}

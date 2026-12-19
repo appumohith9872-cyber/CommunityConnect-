@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+
+{% block title %}Community Connect | Home{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="hero-badge"><i class="bi bi-stars me-1"></i>Help Exchange &amp; Problem-Solving Platform</span>
+        <h1 class="mb-3">Small acts of help.<br>Big community impact.</h1>
+        <p class="lead mb-4">
+          Post what your neighbourhood needs, find volunteers in minutes, discuss ideas in the
+          forum and celebrate every completed activity together.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if current_user %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-accent btn-lg px-4"><i class="bi bi-speedometer2 me-2"></i>Go to Dashboard</a>
+          {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-accent btn-lg px-4"><i class="bi bi-person-plus me-2"></i>Join as Seeker or Volunteer</a>
+            <a href="{{ url_for('help_requests') }}" class="btn btn-outline-light btn-lg px-4"><i class="bi bi-hand-thumbs-up me-2"></i>Browse Help Requests</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <i class="bi bi-people-fill hero-icon"></i>
+        <div class="row g-3 mt-3">
+          <div class="col-6">
+            <div class="card bg-transparent border-light-subtle text-white py-3">
+              <div class="h3 mb-0 fw-bold">{{ stats.volunteers }}</div>
+              <div class="small">Volunteers</div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="card bg-transparent border-light-subtle text-white py-3">
+              <div class="h3 mb-0 fw-bold">{{ stats.completed }}</div>
+              <div class="small">Activities Completed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats band -->
+<section class="stats-band py-4 bg-white shadow-sm">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-md-3 stat-box">
+        <div class="stat-value">{{ stats.requests }}</div>
+        <div class="stat-label">Help Requests</div>
+      </div>
+      <div class="col-6 col-md-3 stat-box">
+        <div class="stat-value">{{ stats.volunteers + stats.seekers }}</div>
+        <div class="stat-label">Community Members</div>
+      </div>
+      <div class="col-6 col-md-3 stat-box">
+        <div class="stat-value">{{ stats.questions }}</div>
+        <div class="stat-label">Forum Questions</div>
+      </div>
+      <div class="col-6 col-md-3 stat-box">
+        <div class="stat-value">{{ stats.rating }} <i class="bi bi-star-fill text-warning"></i></div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title text-center">How Community Connect Works</h2>
+    <p class="section-sub text-center">Three simple steps connect people who need help with people ready to give it.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="card h-100 p-4 text-center">
+          <div class="icon-badge mx-auto mb-3"><i class="bi bi-megaphone"></i></div>
+          <h5>1. Post or Browse</h5>
+          <p class="mb-0 small">Help seekers post community activities with category, location and date.
+            Volunteers browse requests that match their interests.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 p-4 text-center">
+          <div class="icon-badge accent mx-auto mb-3"><i class="bi bi-person-check"></i></div>
+          <h5>2. Accept &amp; Participate</h5>
+          <p class="mb-0 small">Volunteers accept requests with one click. Status moves from Pending to
+            Accepted and everyone tracks progress until completion.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 p-4 text-center">
+          <div class="icon-badge green mx-auto mb-3"><i class="bi bi-emoji-smile"></i></div>
+          <h5>3. Complete &amp; Feedback</h5>
+          <p class="mb-0 small">Activities are marked completed, participants share 1&ndash;5 star
+            feedback and completed work is celebrated publicly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section bg-white">
+  <div class="container">
+    <h2 class="section-title text-center">Help Categories We Support</h2>
+    <p class="section-sub text-center">Everyday community needs, organised so the right volunteers find them fast.</p>
+    <div class="row g-4">
+      {% set icons = ["bi-brush", "bi-basket", "bi-calendar-event", "bi-tree", "bi-people"] %}
+      {% set looks = ["", "accent", "green", "purple", "rose"] %}
+      {% for category in HELP_CATEGORIES %}
+      <div class="col-6 col-md-4 col-lg-{{ '4' if loop.index < 4 else '6' }}">
+        <a class="text-decoration-none" href="{{ url_for('help_requests', category=category) }}">
+          <div class="card h-100 p-4 text-center activity-card">
+            <div class="icon-badge {{ looks[loop.index0] }} mx-auto mb-3"><i class="bi {{ icons[loop.index0] }}"></i></div>
+            <h6 class="mb-0 text-dark">{{ category }}</h6>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Completed activities -->
+<section class="section">
+  <div class="container">
+    <h2 class="section-title text-center">Completed Community Activities</h2>
+    <p class="section-sub text-center">Real impact, delivered by volunteers and celebrated with community feedback.</p>
+    <div class="row g-4">
+      {% for r in completed_activities %}
+      <div class="col-md-4">
+        <div class="card h-100 p-4 activity-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div class="icon-badge green"><i class="bi {{ r.category|cat_icon }}"></i></div>
+            <span class="badge bg-success"><i class="bi bi-check2-circle me-1"></i>Completed</span>
+          </div>
+          <h5 class="card-title text-dark">{{ r.title }}</h5>
+          <p class="small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ r.location }}</p>
+          <p class="small clamp-2">{{ r.description }}</p>
+          <p class="small mb-0"><i class="bi bi-people me-1"></i>{{ r.accepted_count }} volunteer(s) joined</p>
+          <a class="stretched-link" href="{{ url_for('request_detail', request_id=r.id) }}"></a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a class="btn btn-primary px-4" href="{{ url_for('feedback_page') }}"><i class="bi bi-star me-2"></i>See Community Feedback</a>
+    </div>
+  </div>
+</section>
+
+<!-- Forum teaser -->
+<section class="section bg-white">
+  <div class="container">
+    <h2 class="section-title text-center">Latest Forum Discussions</h2>
+    <p class="section-sub text-center">Ask questions and share knowledge on education, technology, business and general topics.</p>
+    <div class="row g-4">
+      {% for q in recent_questions %}
+      <div class="col-md-4">
+        <div class="card h-100 p-4 forum-card">
+          <span class="badge badge-cat align-self-start mb-2"><i class="bi {{ q.category|cat_icon }} me-1"></i>{{ q.category }}</span>
+          <h6 class="card-title text-dark">{{ q.title }}</h6>
+          <p class="small clamp-2">{{ q.body }}</p>
+          <p class="small mb-0">
+            <i class="bi bi-chat-dots me-1"></i>{{ q.answer_count }} answer(s)
+            &middot; by {{ q.author_name }}
+          </p>
+          <a class="stretched-link" href="{{ url_for('question_detail', question_id=q.id) }}"></a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a class="btn btn-primary px-4" href="{{ url_for('forum') }}"><i class="bi bi-arrow-right-circle me-2"></i>Open Discussion Forum</a>
+    </div>
+  </div>
+</section>
+
+<!-- Recent feedback -->
+<section class="section pb-5">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <h2 class="section-title text-center mb-4">What Participants Say</h2>
+        {% for f in recent_feedback %}
+        <div class="card p-3 mb-3 feedback-item">
+          <div class="d-flex justify-content-between align-items-center">
+            <strong class="text-dark">{{ f.request_title }}</strong>
+            <span class="rating-text">{{ f.rating|stars }}</span>
+          </div>
+          <p class="small mb-1">&ldquo;{{ f.comment or 'Great experience!' }}&rdquo;</p>
+          <p class="small text-muted mb-0">&mdash; {{ f.author_name }}</p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

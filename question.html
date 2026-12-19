@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}{{ question.title }} | Community Connect Forum{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a class="btn btn-outline-secondary btn-sm mb-3" href="{{ url_for('forum') }}">
+    <i class="bi bi-arrow-left me-1"></i>Back to Forum
+  </a>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Question -->
+      <div class="card p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <span class="badge badge-cat"><i class="bi {{ question.category|cat_icon }} me-1"></i>{{ question.category }}</span>
+          <span class="small text-muted"><i class="bi bi-clock me-1"></i>{{ question.created_at|fmt_date }}</span>
+        </div>
+        <h3>{{ question.title }}</h3>
+        <p class="text-muted mb-3">{{ question.body }}</p>
+        {% if question.video_path %}
+        <div class="mb-3">
+          <span class="badge bg-danger mb-2"><i class="bi bi-camera-video-fill me-1"></i>Video attached by asker</span>
+          <video class="video-frame" controls preload="metadata">
+            <source src="{{ url_for('static', filename=question.video_path) }}" type="video/mp4">
+            Your browser does not support embedded video playback.
+          </video>
+        </div>
+        {% endif %}
+        <div class="d-flex align-items-center gap-2">
+          <span class="avatar-circle">{{ question['author_name'][:1]|upper }}</span>
+          <span class="small text-muted">Asked by <strong class="text-dark">{{ question.author_name }}</strong>
+            ({{ question.author_role|capitalize }})</span>
+        </div>
+      </div>
+
+      <!-- Answers -->
+      <h5 class="mb-3"><i class="bi bi-chat-dots text-primary me-2"></i>{{ answers|length }} Answer(s)</h5>
+      {% if answers %}
+        {% for a in answers %}
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <span class="avatar-circle">{{ a['author_name'][:1]|upper }}</span>
+              <span class="small"><strong class="text-dark">{{ a.author_name }}</strong>
+                <span class="text-muted">({{ a.author_role|capitalize }})</span></span>
+            </div>
+            <span class="small text-muted">{{ a.created_at|fmt_date }}</span>
+          </div>
+          <p class="mb-0">{{ a.body }}</p>
+          {% if a.video_path %}
+          <video class="video-frame mt-2" controls preload="metadata">
+            <source src="{{ url_for('static', filename=a.video_path) }}" type="video/mp4">
+            Your browser does not support embedded video playback.
+          </video>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="card mb-3"><div class="empty-state py-4">
+          <i class="bi bi-chat-square text-primary"></i>
+          <p class="mb-0">No answers yet. Be the first to share your knowledge!</p>
+        </div></div>
+      {% endif %}
+
+      <!-- Answer form -->
+      <div class="card p-4">
+        {% if current_user %}
+        <h6 class="text-dark mb-3"><i class="bi bi-pencil-square text-primary me-1"></i>Share Your Answer</h6>
+        <form method="post" action="{{ url_for('question_detail', question_id=question.id) }}"
+              enctype="multipart/form-data">
+          <textarea name="body" class="form-control mb-3" rows="4" minlength="5" required
+                    placeholder="Write your answer, suggestion or useful information..."></textarea>
+          <label class="form-label small fw-semibold">
+            <i class="bi bi-camera-video text-primary me-1"></i>Attach a Video Explanation (optional)
+          </label>
+          <input type="file" name="video" class="form-control mb-3" accept="video/*">
+          <div class="form-text mb-3">Explain your answer by video if it is easier to show.
+            Allowed: MP4, WebM, OGG, MOV, MKV &middot; up to 50 MB.</div>
+          <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Post Answer</button>
+        </form>
+        {% else %}
+        <p class="mb-2 text-muted">Log in to post an answer and help this member.</p>
+        <a class="btn btn-primary" href="{{ url_for('login', next=request.path) }}">
+          <i class="bi bi-box-arrow-in-right me-1"></i>Log in to Answer
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <div class="card p-4 mb-4">
+        <h6 class="text-dark mb-3"><i class="bi bi-lightbulb text-warning me-1"></i>Forum Guidelines</h6>
+        <ul class="small text-muted ps-3 mb-0">
+          <li class="mb-1">Be respectful and constructive.</li>
+          <li class="mb-1">Stay on topic within the question thread.</li>
+          <li class="mb-1">Share sources when recommending materials.</li>
+          <li>Welcome beginners &mdash; everyone starts somewhere.</li>
+        </ul>
+      </div>
+      <div class="card p-4">
+        <h6 class="text-dark mb-3"><i class="bi bi-tags text-primary me-1"></i>Browse Categories</h6>
+        {% for c in FORUM_CATEGORIES %}
+        <a class="d-block small text-decoration-none mb-2" href="{{ url_for('forum', category=c) }}">
+          <span class="badge badge-cat"><i class="bi {{ c|cat_icon }} me-1"></i>{{ c }}</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

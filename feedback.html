@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Feedback | Community Connect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="text-center mb-4">
+    <h2 class="mb-1"><i class="bi bi-star-fill text-warning me-2"></i>Community Feedback</h2>
+    <p class="text-muted mb-2">Completed activities, rated by the people who took part in them.</p>
+    <span class="badge bg-primary fs-6">Average rating: {{ avg_rating }} / 5 from {{ feedback_count }} review(s)</span>
+  </div>
+
+  <!-- Submit feedback -->
+  <h4 class="mb-3"><i class="bi bi-pencil-square text-primary me-2"></i>Share Your Feedback</h4>
+  {% if current_user %}
+    {% if eligible %}
+    <div class="row g-4 mb-4">
+      {% for r in eligible %}
+      <div class="col-md-6">
+        <div class="card h-100 p-4">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-badge"><i class="bi {{ r.category|cat_icon }}"></i></div>
+            <div>
+              <h6 class="card-title mb-0 text-dark">{{ r.title }}</h6>
+              <span class="small text-muted">{{ r.category }} &middot; {{ r.location }}</span>
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('submit_feedback', request_id=r.id) }}">
+            <label class="form-label small fw-semibold d-block mb-1">Your rating</label>
+            <div class="star-rating mb-2" data-target="rating-input-{{ r.id }}">
+              <span class="star" data-value="1">&#9733;</span>
+              <span class="star" data-value="2">&#9733;</span>
+              <span class="star" data-value="3">&#9733;</span>
+              <span class="star" data-value="4">&#9733;</span>
+              <span class="star" data-value="5">&#9733;</span>
+            </div>
+            <input type="hidden" name="rating" id="rating-input-{{ r.id }}" value="5">
+            <textarea name="comment" class="form-control mb-3" rows="2"
+                      placeholder="How was the activity? (optional)"></textarea>
+            <button class="btn btn-primary btn-sm"><i class="bi bi-send me-1"></i>Submit Feedback</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card mb-4">
+      <div class="empty-state py-4">
+        <i class="bi bi-check2-circle text-success"></i>
+        <p class="mb-0">You have shared feedback for all your completed activities. Thank you!</p>
+      </div>
+    </div>
+    {% endif %}
+  {% else %}
+    <div class="card mb-4">
+      <div class="empty-state py-4">
+        <i class="bi bi-lock text-primary"></i>
+        <p class="mb-2">Log in to rate and review the completed activities you participated in.</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('login', next='/feedback') }}">Log in to Share Feedback</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Feedback wall -->
+  <h4 class="mb-3"><i class="bi bi-chat-heart text-primary me-2"></i>What the Community Says</h4>
+  {% if feedback_rows %}
+  <div class="row g-3 mb-4">
+    {% for f in feedback_rows %}
+    <div class="col-md-6">
+      <div class="card p-3 h-100 feedback-item">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <strong class="text-dark small">{{ f.request_title }}</strong>
+          <span class="rating-text">{{ f.rating|stars }}</span>
+        </div>
+        <p class="small mb-1">&ldquo;{{ f.comment or 'Great community experience!' }}&rdquo;</p>
+        <p class="text-muted mb-0" style="font-size:.75rem;">
+          &mdash; {{ f.author_name }} ({{ f.author_role|capitalize }}) &middot; {{ f.created_at|fmt_date }}
+        </p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card mb-4"><div class="empty-state">
+    <i class="bi bi-star text-warning"></i>
+    <p class="mb-0">No feedback submitted yet.</p>
+  </div></div>
+  {% endif %}
+
+  <!-- Completed activities -->
+  <h4 class="mb-3"><i class="bi bi-check2-all text-success me-2"></i>Completed Activities</h4>
+  <div class="card p-2 p-md-3">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Activity</th><th>Category</th><th>Location</th><th>Completed On</th><th>Volunteers</th></tr></thead>
+        <tbody>
+          {% for r in completed_activities %}
+          <tr>
+            <td><a class="fw-semibold" href="{{ url_for('request_detail', request_id=r.id) }}">{{ r.title }}</a></td>
+            <td><span class="badge badge-cat">{{ r.category }}</span></td>
+            <td class="small">{{ r.location }}</td>
+            <td class="small">{{ r.completed_at|fmt_date }}</td>
+            <td>{{ r.accepted_count }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">No completed activities yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

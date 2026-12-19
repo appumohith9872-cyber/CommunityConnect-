@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Help Requests | Community Connect{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="mb-1"><i class="bi bi-hand-thumbs-up text-primary me-2"></i>Community Help Requests</h2>
+      <p class="text-muted mb-0">Browse activities that need volunteers and lend a hand.</p>
+    </div>
+    {% if current_user and current_user['role'] == 'volunteer' %}
+      <a href="{{ url_for('volunteer_page') }}" class="btn btn-outline-primary"><i class="bi bi-person-check me-1"></i>My Accepted Activities</a>
+    {% elif current_user and current_user['role'] == 'seeker' %}
+      <a href="{{ url_for('create_request') }}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Post a Request</a>
+    {% endif %}
+  </div>
+
+  <!-- Filters -->
+  <div class="card p-3 mb-4">
+    <form method="get" action="{{ url_for('help_requests') }}" class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All categories</option>
+          {% for c in HELP_CATEGORIES %}
+            <option value="{{ c }}" {% if filters.category == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold mb-1">Status</label>
+        <select name="status" class="form-select">
+          <option value="">All statuses</option>
+          {% for s in ['Pending', 'Accepted', 'Completed'] %}
+            <option value="{{ s }}" {% if filters.status == s %}selected{% endif %}>{{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Search</label>
+        <input type="text" name="q" class="form-control" placeholder="Title, location or description"
+               value="{{ filters.q }}">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-primary" type="submit"><i class="bi bi-funnel"></i></button>
+      </div>
+    </form>
+  </div>
+
+  {% if requests %}
+  <div class="row g-4">
+    {% for r in requests %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 p-4 activity-card">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div class="icon-badge"><i class="bi {{ r.category|cat_icon }}"></i></div>
+          <span class="badge bg-{{ STATUS_CLASSES[r.status] }}">
+            <i class="bi {% if r.status == 'Pending' %}bi-hourglass-split{% elif r.status == 'Accepted' %}bi-person-check{% else %}bi-check2-circle{% endif %} me-1"></i>{{ r.status }}
+          </span>
+        </div>
+        <span class="badge badge-cat align-self-start mb-2">{{ r.category }}</span>
+        <h5 class="card-title text-dark">{{ r.title }}</h5>
+        <p class="small clamp-2">{{ r.description }}</p>
+        <ul class="list-unstyled small mb-3">
+          <li class="mb-1"><i class="bi bi-geo-alt text-primary me-2"></i>{{ r.location }}</li>
+          <li class="mb-1"><i class="bi bi-calendar3 text-primary me-2"></i>Needed on {{ r.date_needed }}</li>
+          <li><i class="bi bi-person text-primary me-2"></i>Posted by {{ r.seeker_name }}</li>
+        </ul>
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Volunteers joined</span>
+            <span class="fw-semibold text-dark">{{ r.accepted_count }}/{{ r.volunteers_needed }}</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar {% if r.accepted_count >= r.volunteers_needed %}bg-success{% endif %}"
+                 style="width: {{ (r.accepted_count / r.volunteers_needed * 100) if r.volunteers_needed else 0 }}%"></div>
+          </div>
+        </div>
+        <div class="mt-auto d-flex gap-2">
+          <a href="{{ url_for('request_detail', request_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-info-circle me-1"></i>Details
+          </a>
+          {% set full = r.accepted_count >= r.volunteers_needed %}
+          {% if current_user and current_user['role'] == 'volunteer'
+                and r.status != 'Completed' and r.user_id != current_user['id']
+                and not full and r.id not in accepted_ids %}
+          <form method="post" action="{{ url_for('accept_request', request_id=r.id) }}" class="flex-fill">
+            <button class="btn btn-sm btn-accent w-100"><i class="bi bi-hand-thumbs-up me-1"></i>Accept</button>
+          </form>
+          {% elif current_user and current_user['role'] == 'volunteer' and r.id in accepted_ids %}
+            <span class="btn btn-sm btn-success disabled"><i class="bi bi-check2 me-1"></i>Joined</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="empty-state">
+      <i class="bi bi-inbox text-primary"></i>
+      <p class="mb-0">No help requests match your filters.</p>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
